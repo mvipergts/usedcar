@@ -1,0 +1,17 @@
+# Optional: Render blueprint
+services:
+  - type: web
+    name: used-car-service
+    env: node
+    plan: free
+    buildCommand: "npm install && npx prisma generate"
+    startCommand: "npm start"
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+    healthCheckPath: /health
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /

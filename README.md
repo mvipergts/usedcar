@@ -1,38 +1,47 @@
-# AppraisePro – Dealer Vehicle Appraisal Tool
+# Used Car Project – Web Service (Express + Prisma + PostgreSQL)
 
-A lightweight static web app to appraise used vehicles, surface common issues, and export a printable PDF.
+Full-stack version of the appraisal tool with a REST API and a static frontend served by Express.
 
-## Features
-- VIN / Year / Make / Model / Trim / Mileage inputs
-- Carfax + Photos file placeholders (local only; no upload)
-- One-click **Common Issues** suggestions by make/model
-- Condition + cost inputs (recon, transport/other, profit)
-- Heuristic value calculator: Wholesale, Retail, Expected Gross
-- **Save / Load** last appraisal in browser
-- **Export PDF** via print-ready layout
+## Endpoints
+- `GET /health` — service + DB check
+- `POST /api/appraisals` — create a new appraisal
+- `GET /api/appraisals/:id` — fetch one by ID
+- `GET /api/appraisals?q=search&take=50` — search VIN/make/model (latest first)
 
-## Run Locally
-Just open `index.html` in a browser (Chrome recommended).
+## Local Dev
+```bash
+# 1) Install deps
+npm install
 
-## Deploy to Render (Static Site)
-1. Push these files to a new GitHub repo (e.g., `used-car-appraisal`).
-2. In Render:
-   - **New +** → **Static Site**
-   - Connect your GitHub repo
-   - **Build Command**: *(leave blank)*
-   - **Publish Directory**: `/` (root)
-   - Click **Create Static Site**
-3. After build, Render gives you a public URL.
+# 2) Set DATABASE_URL in .env (copy .env.example)
+cp .env.example .env
+# Example:
+# DATABASE_URL="postgresql://user:pass@localhost:5432/usedcar?schema=public"
 
-### Alternatives
-- **Netlify** / **Vercel**: drag-and-drop the folder or connect GitHub.
-- **Wix**: embed via HTML iframe or recreate the form using Wix tools.
+# 3) Prisma generate + push schema
+npx prisma generate
+npx prisma db push
 
-## Customize
-- Edit `issues-db.js` to expand make/model common issues.
-- Tweak the value model in `app.js::calcValues()` to match your market.
-- Add a backend (optional) if you want to store appraisals in a database.
+# 4) Start server
+npm run dev
+# Open http://localhost:8080
+```
 
-## Notes
-- File inputs are not uploaded; they stay in the browser session.
-- For a real Carfax integration, you would need API/partner access.
+## Deploy on Render (Web Service + PostgreSQL)
+1. **Create GitHub repo** and push this folder.
+2. In **Render**:
+   - **New +** → **Web Service**
+   - **Environment:** Node
+   - **Build Command:** `npm install && npx prisma generate`
+   - **Start Command:** `npm start`
+3. Create a **PostgreSQL** instance on Render.
+4. In the Web Service → **Environment**:
+   - Add `DATABASE_URL` from the Render Postgres **Internal Connection** string.
+5. (Optional) Run a one-off migration from the Shell tab:
+   ```
+   npx prisma db push
+   ```
+6. Visit the service URL → you’ll see the frontend. API lives under `/api/...`.
+
+## Frontend
+The static app is in `/public`. It calls `POST /api/appraisals` to save each appraisal.
